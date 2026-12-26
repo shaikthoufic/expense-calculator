@@ -1,0 +1,559 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "gpuType": "T4",
+      "authorship_tag": "ABX9TyMJ385U0uOaqURmCv+aA/l8",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    },
+    "accelerator": "GPU"
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/shaikthoufic/expense-calculator/blob/main/kannada%20sentiment%20\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 1,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "xZHTpB00i-3q",
+        "outputId": "b5e9c2e6-21ea-4073-f51b-4529ceac68f6"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "PyTorch version: 2.14.1+cu130\n",
+            "GPU available: True\n"
+          ]
+        }
+      ],
+      "source": [
+        "import torch\n",
+        "print('PyTorch version:', torch.__version__)\n",
+        "print('GPU available:', torch.cuda.is_available())"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "!git clone https://github.com/adarshm0602/Multilingual-sentiment-analysis-of-reviews.-.git"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "D8rjbpgijt39",
+        "outputId": "a14286e9-fccf-4d74-89db-ffc39c23cb32"
+      },
+      "execution_count": 2,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Cloning into 'Multilingual-sentiment-analysis-of-reviews.-'...\n",
+            "remote: Enumerating objects: 143, done.\u001b[K\n",
+            "remote: Counting objects: 100% (143/143), done.\u001b[K\n",
+            "remote: Compressing objects: 100% (105/105), done.\u001b[K\n",
+            "remote: Total 143 (delta 49), reused 120 (delta 30), pack-reused 0 (from 0)\u001b[K\n",
+            "Receiving objects: 100% (143/143), 1.51 MiB | 19.54 MiB/s, done.\n",
+            "Resolving deltas: 100% (49/49), done.\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "%cd /content/Multilingual-sentiment-analysis-of-reviews.-\n",
+        "!ls -la"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "fR7Mpxyxj7EA",
+        "outputId": "6823233c-0d99-4280-f5bd-5284957cb8e2"
+      },
+      "execution_count": 3,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "/content/Multilingual-sentiment-analysis-of-reviews.-\n",
+            "total 84\n",
+            "drwxr-xr-x 10 root root  4096 Dec 26 13:34 .\n",
+            "drwxr-xr-x  1 root root  4096 Dec 26 13:34 ..\n",
+            "drwxr-xr-x  2 root root  4096 Dec 26 13:34 app\n",
+            "-rw-r--r--  1 root root  1805 Dec 26 13:34 config.yaml\n",
+            "drwxr-xr-x  6 root root  4096 Dec 26 13:34 data\n",
+            "drwxr-xr-x  8 root root  4096 Dec 26 13:34 .git\n",
+            "-rw-r--r--  1 root root  1418 Dec 26 13:34 .gitignore\n",
+            "drwxr-xr-x  2 root root  4096 Dec 26 13:34 notebooks\n",
+            "-rw-r--r--  1 root root    16 Dec 26 13:34 packages.txt\n",
+            "-rw-r--r--  1 root root   144 Dec 26 13:34 pytest.ini\n",
+            "-rw-r--r--  1 root root     5 Dec 26 13:34 .python-version\n",
+            "-rw-r--r--  1 root root 16856 Dec 26 13:34 README.md\n",
+            "-rw-r--r--  1 root root   627 Dec 26 13:34 requirements.txt\n",
+            "drwxr-xr-x  2 root root  4096 Dec 26 13:34 scripts\n",
+            "drwxr-xr-x  6 root root  4096 Dec 26 13:34 src\n",
+            "drwxr-xr-x  2 root root  4096 Dec 26 13:34 .streamlit\n",
+            "drwxr-xr-x  2 root root  4096 Dec 26 13:34 tests\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "!pip install streamlit transformers sentencepiece sacremoses langdetect indic-nlp-library indic-transliteration pandas numpy scikit-learn plotly pyyaml morfessor tqdm requests huggingface_hub datasets"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "A-YudpERkGS_",
+        "outputId": "69839bfc-5011-457a-d36c-de9225d799ae"
+      },
+      "execution_count": 4,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Collecting streamlit\n",
+            "  Downloading streamlit-1.69.0-py3-none-any.whl.metadata (14 kB)\n",
+            "Requirement already satisfied: transformers in /usr/local/lib/python3.13/dist-packages (5.24.1)\n",
+            "Requirement already satisfied: sentencepiece in /usr/local/lib/python3.13/dist-packages (0.2.3)\n",
+            "Collecting sacremoses\n",
+            "  Downloading sacremoses-0.2.0-py3-none-any.whl.metadata (8.8 kB)\n",
+            "Collecting langdetect\n",
+            "  Downloading langdetect-1.0.9.tar.gz (981 kB)\n",
+            "\u001b[?25l     \u001b[90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\u001b[0m \u001b[32m0.0/981.5 kB\u001b[0m \u001b[31m?\u001b[0m eta \u001b[36m-:--:--\u001b[0m\r\u001b[2K     \u001b[90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\u001b[0m \u001b[32m981.5/981.5 kB\u001b[0m \u001b[31m31.5 MB/s\u001b[0m  \u001b[33m0:00:00\u001b[0m\n",
+            "\u001b[?25h  Installing build dependencies ... \u001b[?25l\u001b[?25hdone\n",
+            "  Getting requirements to build wheel ... \u001b[?25l\u001b[?25hdone\n",
+            "  Preparing metadata (pyproject.toml) ... \u001b[?25l\u001b[?25hdone\n",
+            "Collecting indic-nlp-library\n",
+            "  Downloading indic_nlp_library-0.92-py3-none-any.whl.metadata (5.7 kB)\n",
+            "Collecting indic-transliteration\n",
+            "  Downloading indic_transliteration-2.7.6-cp310-abi3-manylinux_2_34_x86_64.whl.metadata (10 kB)\n",
+            "Requirement already satisfied: pandas in /usr/local/lib/python3.13/dist-packages (2.2.3)\n",
+            "Requirement already satisfied: numpy in /usr/local/lib/python3.13/dist-packages (2.4.6)\n",
+            "Requirement already satisfied: scikit-learn in /usr/local/lib/python3.13/dist-packages (1.6.1)\n",
+            "Requirement already satisfied: plotly in /usr/local/lib/python3.13/dist-packages (5.24.1)\n",
+            "Requirement already satisfied: pyyaml in /usr/local/lib/python3.13/dist-packages (6.0.5)\n",
+            "Collecting morfessor\n",
+            "  Downloading Morfessor-2.0.6-py3-none-any.whl.metadata (628 bytes)\n",
+            "Requirement already satisfied: tqdm in /usr/local/lib/python3.13/dist-packages (4.67.3)\n",
+            "Requirement already satisfied: requests in /usr/local/lib/python3.13/dist-packages (2.34.2)\n",
+            "Requirement already satisfied: huggingface_hub in /usr/local/lib/python3.13/dist-packages (1.33.0)\n",
+            "Requirement already satisfied: datasets in /usr/local/lib/python3.13/dist-packages (5.0.1)\n",
+            "Requirement already satisfied: altair!=5.4.0,!=5.4.1,<7,>=5.0.0 in /usr/local/lib/python3.13/dist-packages (from streamlit) (6.4.0)\n",
+            "Requirement already satisfied: click<9,>=7.0 in /usr/local/lib/python3.13/dist-packages (from streamlit) (8.5.1)\n",
+            "Requirement already satisfied: packaging>=20 in /usr/local/lib/python3.13/dist-packages (from streamlit) (26.4)\n",
+            "Requirement already satisfied: pillow<14,>=9.2.0 in /usr/local/lib/python3.13/dist-packages (from streamlit) (13.0.0)\n",
+            "Collecting pydeck<1,>=0.8.0b4 (from streamlit)\n",
+            "  Downloading pydeck-0.9.4-py2.py3-none-any.whl.metadata (4.2 kB)\n",
+            "Requirement already satisfied: protobuf<8,>=5.26.1 in /usr/local/lib/python3.13/dist-packages (from streamlit) (6.33.6)\n",
+            "Requirement already satisfied: pyarrow!=25.0.0,<27,>=12.0.0 in /usr/local/lib/python3.13/dist-packages (from streamlit) (23.0.1)\n",
+            "Requirement already satisfied: typing-extensions<5,>=4.10.0 in /usr/local/lib/python3.13/dist-packages (from streamlit) (4.16.0)\n",
+            "Requirement already satisfied: starlette<2,>=0.46.0 in /usr/local/lib/python3.13/dist-packages (from streamlit) (1.10.0)\n",
+            "Requirement already satisfied: uvicorn<1,>=0.30.0 in /usr/local/lib/python3.13/dist-packages (from streamlit) (0.58.0)\n",
+            "Requirement already satisfied: anyio<5,>=4.0.0 in /usr/local/lib/python3.13/dist-packages (from streamlit) (4.16.0)\n",
+            "Requirement already satisfied: python-multipart<1,>=0.0.10 in /usr/local/lib/python3.13/dist-packages (from streamlit) (0.0.34)\n",
+            "Requirement already satisfied: websockets<18,>=12.0.0 in /usr/local/lib/python3.13/dist-packages (from streamlit) (15.0.1)\n",
+            "Requirement already satisfied: itsdangerous<3,>=2.1.2 in /usr/local/lib/python3.13/dist-packages (from streamlit) (2.2.0)\n",
+            "Requirement already satisfied: watchdog<8,>=2.2.0 in /usr/local/lib/python3.13/dist-packages (from streamlit) (7.1.1)\n",
+            "Requirement already satisfied: python-dateutil>=2.8.2 in /usr/local/lib/python3.13/dist-packages (from pandas) (2.9.0.post0)\n",
+            "Requirement already satisfied: pytz>=2020.1 in /usr/local/lib/python3.13/dist-packages (from pandas) (2025.2)\n",
+            "Requirement already satisfied: tzdata>=2022.7 in /usr/local/lib/python3.13/dist-packages (from pandas) (2026.6)\n",
+            "Requirement already satisfied: charset_normalizer<4,>=2 in /usr/local/lib/python3.13/dist-packages (from requests) (3.4.9)\n",
+            "Requirement already satisfied: idna<4,>=2.5 in /usr/local/lib/python3.13/dist-packages (from requests) (3.22)\n",
+            "Requirement already satisfied: urllib3<3,>=1.26 in /usr/local/lib/python3.13/dist-packages (from requests) (2.8.1)\n",
+            "Requirement already satisfied: certifi>=2023.5.7 in /usr/local/lib/python3.13/dist-packages (from requests) (2026.11.20)\n",
+            "Requirement already satisfied: jinja2 in /usr/local/lib/python3.13/dist-packages (from altair!=5.4.0,!=5.4.1,<7,>=5.0.0->streamlit) (3.1.6)\n",
+            "Requirement already satisfied: jsonschema>=4.18.0 in /usr/local/lib/python3.13/dist-packages (from altair!=5.4.0,!=5.4.1,<7,>=5.0.0->streamlit) (4.26.0)\n",
+            "Requirement already satisfied: narwhals>=2.4.0 in /usr/local/lib/python3.13/dist-packages (from altair!=5.4.0,!=5.4.1,<7,>=5.0.0->streamlit) (2.31.0)\n",
+            "Requirement already satisfied: h11>=0.8 in /usr/local/lib/python3.13/dist-packages (from uvicorn<1,>=0.30.0->streamlit) (0.16.0)\n",
+            "Requirement already satisfied: regex>=2025.10.22 in /usr/local/lib/python3.13/dist-packages (from transformers) (2025.11.3)\n",
+            "Requirement already satisfied: tokenizers<0.24.0,>=0.23.1 in /usr/local/lib/python3.13/dist-packages (from transformers) (0.23.3)\n",
+            "Requirement already satisfied: typer in /usr/local/lib/python3.13/dist-packages (from transformers) (0.29.4)\n",
+            "Requirement already satisfied: safetensors>=0.8.0 in /usr/local/lib/python3.13/dist-packages (from transformers) (0.8.0)\n",
+            "Requirement already satisfied: filelock>=3.10.0 in /usr/local/lib/python3.13/dist-packages (from huggingface_hub) (4.6.1)\n",
+            "Requirement already satisfied: fsspec>=2023.5.0 in /usr/local/lib/python3.13/dist-packages (from huggingface_hub) (2026.6.0)\n",
+            "Requirement already satisfied: hf-xet<2.0.0,>=1.6.0 in /usr/local/lib/python3.13/dist-packages (from huggingface_hub) (1.8.2)\n",
+            "Requirement already satisfied: httpx<1,>=0.23.0 in /usr/local/lib/python3.13/dist-packages (from huggingface_hub) (0.29.0)\n",
+            "Requirement already satisfied: httpcore==1.* in /usr/local/lib/python3.13/dist-packages (from httpx<1,>=0.23.0->huggingface_hub) (1.0.9)\n",
+            "Requirement already satisfied: joblib>=1.2.0 in /usr/local/lib/python3.13/dist-packages (from sacremoses) (1.6.0)\n",
+            "Requirement already satisfied: six in /usr/local/lib/python3.13/dist-packages (from langdetect) (1.17.0)\n",
+            "Collecting sphinx-argparse (from indic-nlp-library)\n",
+            "  Downloading sphinx_argparse-0.6.1-py3-none-any.whl.metadata (3.7 kB)\n",
+            "Collecting sphinx-rtd-theme (from indic-nlp-library)\n",
+            "  Downloading sphinx_rtd_theme-3.1.1-py2.py3-none-any.whl.metadata (4.5 kB)\n",
+            "Requirement already satisfied: scipy>=1.6.0 in /usr/local/lib/python3.13/dist-packages (from scikit-learn) (1.16.3)\n",
+            "Requirement already satisfied: threadpoolctl>=3.1.0 in /usr/local/lib/python3.13/dist-packages (from scikit-learn) (3.8.0)\n",
+            "Requirement already satisfied: tenacity>=6.2.0 in /usr/local/lib/python3.13/dist-packages (from plotly) (9.1.4)\n",
+            "Requirement already satisfied: dill<0.4.2,>=0.3.0 in /usr/local/lib/python3.13/dist-packages (from datasets) (0.4.1)\n",
+            "Requirement already satisfied: xxhash in /usr/local/lib/python3.13/dist-packages (from datasets) (4.1.0)\n",
+            "Requirement already satisfied: multiprocess<0.70.20 in /usr/local/lib/python3.13/dist-packages (from datasets) (0.70.19)\n",
+            "Requirement already satisfied: aiohttp!=4.0.0a0,!=4.0.0a1 in /usr/local/lib/python3.13/dist-packages (from fsspec[http]<=2026.6.0,>=2023.1.0->datasets) (3.14.5)\n",
+            "Requirement already satisfied: aiohappyeyeballs>=2.5.0 in /usr/local/lib/python3.13/dist-packages (from aiohttp!=4.0.0a0,!=4.0.0a1->fsspec[http]<=2026.6.0,>=2023.1.0->datasets) (2.7.1)\n",
+            "Requirement already satisfied: aiosignal>=1.4.0 in /usr/local/lib/python3.13/dist-packages (from aiohttp!=4.0.0a0,!=4.0.0a1->fsspec[http]<=2026.6.0,>=2023.1.0->datasets) (1.4.0)\n",
+            "Requirement already satisfied: attrs>=17.3.0 in /usr/local/lib/python3.13/dist-packages (from aiohttp!=4.0.0a0,!=4.0.0a1->fsspec[http]<=2026.6.0,>=2023.1.0->datasets) (26.1.0)\n",
+            "Requirement already satisfied: frozenlist>=1.1.1 in /usr/local/lib/python3.13/dist-packages (from aiohttp!=4.0.0a0,!=4.0.0a1->fsspec[http]<=2026.6.0,>=2023.1.0->datasets) (1.8.0)\n",
+            "Requirement already satisfied: multidict<8.0,>=4.5 in /usr/local/lib/python3.13/dist-packages (from aiohttp!=4.0.0a0,!=4.0.0a1->fsspec[http]<=2026.6.0,>=2023.1.0->datasets) (7.3.0)\n",
+            "Requirement already satisfied: propcache>=0.2.0 in /usr/local/lib/python3.13/dist-packages (from aiohttp!=4.0.0a0,!=4.0.0a1->fsspec[http]<=2026.6.0,>=2023.1.0->datasets) (0.5.4)\n",
+            "Requirement already satisfied: yarl<2.0,>=1.25.1 in /usr/local/lib/python3.13/dist-packages (from aiohttp!=4.0.0a0,!=4.0.0a1->fsspec[http]<=2026.6.0,>=2023.1.0->datasets) (1.25.1)\n",
+            "Requirement already satisfied: MarkupSafe>=2.0 in /usr/local/lib/python3.13/dist-packages (from jinja2->altair!=5.4.0,!=5.4.1,<7,>=5.0.0->streamlit) (3.0.4)\n",
+            "Requirement already satisfied: cloudpickle>=3.0 in /usr/local/lib/python3.13/dist-packages (from joblib>=1.2.0->sacremoses) (3.1.3)\n",
+            "Requirement already satisfied: jsonschema-specifications>=2023.03.6 in /usr/local/lib/python3.13/dist-packages (from jsonschema>=4.18.0->altair!=5.4.0,!=5.4.1,<7,>=5.0.0->streamlit) (2025.9.1)\n",
+            "Requirement already satisfied: referencing>=0.28.4 in /usr/local/lib/python3.13/dist-packages (from jsonschema>=4.18.0->altair!=5.4.0,!=5.4.1,<7,>=5.0.0->streamlit) (0.37.0)\n",
+            "Requirement already satisfied: rpds-py>=0.25.0 in /usr/local/lib/python3.13/dist-packages (from jsonschema>=4.18.0->altair!=5.4.0,!=5.4.1,<7,>=5.0.0->streamlit) (2026.9.1)\n",
+            "Requirement already satisfied: sphinx>=5.1.0 in /usr/local/lib/python3.13/dist-packages (from sphinx-argparse->indic-nlp-library) (8.2.3)\n",
+            "Requirement already satisfied: docutils>=0.19 in /usr/local/lib/python3.13/dist-packages (from sphinx-argparse->indic-nlp-library) (0.21.2)\n",
+            "Requirement already satisfied: sphinxcontrib-applehelp>=1.0.7 in /usr/local/lib/python3.13/dist-packages (from sphinx>=5.1.0->sphinx-argparse->indic-nlp-library) (2.0.0)\n",
+            "Requirement already satisfied: sphinxcontrib-devhelp>=1.0.6 in /usr/local/lib/python3.13/dist-packages (from sphinx>=5.1.0->sphinx-argparse->indic-nlp-library) (2.0.0)\n",
+            "Requirement already satisfied: sphinxcontrib-htmlhelp>=2.0.6 in /usr/local/lib/python3.13/dist-packages (from sphinx>=5.1.0->sphinx-argparse->indic-nlp-library) (2.1.0)\n",
+            "Requirement already satisfied: sphinxcontrib-jsmath>=1.0.1 in /usr/local/lib/python3.13/dist-packages (from sphinx>=5.1.0->sphinx-argparse->indic-nlp-library) (2.0.0)\n",
+            "Requirement already satisfied: sphinxcontrib-qthelp>=1.0.6 in /usr/local/lib/python3.13/dist-packages (from sphinx>=5.1.0->sphinx-argparse->indic-nlp-library) (2.0.0)\n",
+            "Requirement already satisfied: sphinxcontrib-serializinghtml>=1.1.9 in /usr/local/lib/python3.13/dist-packages (from sphinx>=5.1.0->sphinx-argparse->indic-nlp-library) (2.0.0)\n",
+            "Requirement already satisfied: Pygments>=2.17 in /usr/local/lib/python3.13/dist-packages (from sphinx>=5.1.0->sphinx-argparse->indic-nlp-library) (2.21.0)\n",
+            "Requirement already satisfied: snowballstemmer>=2.2 in /usr/local/lib/python3.13/dist-packages (from sphinx>=5.1.0->sphinx-argparse->indic-nlp-library) (3.2.1)\n",
+            "Requirement already satisfied: babel>=2.13 in /usr/local/lib/python3.13/dist-packages (from sphinx>=5.1.0->sphinx-argparse->indic-nlp-library) (2.19.0)\n",
+            "Requirement already satisfied: alabaster>=0.7.14 in /usr/local/lib/python3.13/dist-packages (from sphinx>=5.1.0->sphinx-argparse->indic-nlp-library) (1.0.0)\n",
+            "Requirement already satisfied: imagesize>=1.3 in /usr/local/lib/python3.13/dist-packages (from sphinx>=5.1.0->sphinx-argparse->indic-nlp-library) (2.0.1)\n",
+            "Requirement already satisfied: roman-numerals-py>=1.0.0 in /usr/local/lib/python3.13/dist-packages (from sphinx>=5.1.0->sphinx-argparse->indic-nlp-library) (4.1.0)\n",
+            "Requirement already satisfied: roman-numerals==4.1.0 in /usr/local/lib/python3.13/dist-packages (from roman-numerals-py>=1.0.0->sphinx>=5.1.0->sphinx-argparse->indic-nlp-library) (4.1.0)\n",
+            "Collecting sphinxcontrib-jquery<5,>=4 (from sphinx-rtd-theme->indic-nlp-library)\n",
+            "  Downloading sphinxcontrib_jquery-4.1-py2.py3-none-any.whl.metadata (2.6 kB)\n",
+            "Requirement already satisfied: pydantic>=2.5.3 in /usr/local/lib/python3.13/dist-packages (from typer->transformers) (2.14.4)\n",
+            "Requirement already satisfied: shellingham>=1.3.0 in /usr/local/lib/python3.13/dist-packages (from typer->transformers) (1.5.4)\n",
+            "Requirement already satisfied: rich>=13.8.0 in /usr/local/lib/python3.13/dist-packages (from typer->transformers) (13.9.4)\n",
+            "Requirement already satisfied: annotated-doc>=0.0.2 in /usr/local/lib/python3.13/dist-packages (from typer->transformers) (0.0.7)\n",
+            "Requirement already satisfied: annotated-types>=0.6.0 in /usr/local/lib/python3.13/dist-packages (from pydantic>=2.5.3->typer->transformers) (0.8.0)\n",
+            "Requirement already satisfied: pydantic-core==2.50.5 in /usr/local/lib/python3.13/dist-packages (from pydantic>=2.5.3->typer->transformers) (2.50.5)\n",
+            "Requirement already satisfied: typing-inspection>=0.4.4 in /usr/local/lib/python3.13/dist-packages (from pydantic>=2.5.3->typer->transformers) (0.4.5)\n",
+            "Requirement already satisfied: markdown-it-py>=2.2.0 in /usr/local/lib/python3.13/dist-packages (from rich>=13.8.0->typer->transformers) (4.4.0)\n",
+            "Requirement already satisfied: mdurl~=0.1 in /usr/local/lib/python3.13/dist-packages (from markdown-it-py>=2.2.0->rich>=13.8.0->typer->transformers) (0.1.2)\n",
+            "Downloading streamlit-1.69.0-py3-none-any.whl (11.6 MB)\n",
+            "\u001b[2K   \u001b[90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\u001b[0m \u001b[32m11.6/11.6 MB\u001b[0m \u001b[31m81.0 MB/s\u001b[0m  \u001b[33m0:00:00\u001b[0m\n",
+            "\u001b[?25hDownloading pydeck-0.9.4-py2.py3-none-any.whl (13.1 MB)\n",
+            "\u001b[2K   \u001b[90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\u001b[0m \u001b[32m13.1/13.1 MB\u001b[0m \u001b[31m104.2 MB/s\u001b[0m  \u001b[33m0:00:00\u001b[0m\n",
+            "\u001b[?25hDownloading sacremoses-0.2.0-py3-none-any.whl (867 kB)\n",
+            "\u001b[2K   \u001b[90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\u001b[0m \u001b[32m867.8/867.8 kB\u001b[0m \u001b[31m50.9 MB/s\u001b[0m  \u001b[33m0:00:00\u001b[0m\n",
+            "\u001b[?25hDownloading indic_nlp_library-0.92-py3-none-any.whl (40 kB)\n",
+            "Downloading indic_transliteration-2.7.6-cp310-abi3-manylinux_2_34_x86_64.whl (1.2 MB)\n",
+            "\u001b[2K   \u001b[90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\u001b[0m \u001b[32m1.2/1.2 MB\u001b[0m \u001b[31m72.5 MB/s\u001b[0m  \u001b[33m0:00:00\u001b[0m\n",
+            "\u001b[?25hDownloading Morfessor-2.0.6-py3-none-any.whl (35 kB)\n",
+            "Downloading sphinx_argparse-0.6.1-py3-none-any.whl (18 kB)\n",
+            "Downloading sphinx_rtd_theme-3.1.1-py2.py3-none-any.whl (2.8 MB)\n",
+            "\u001b[2K   \u001b[90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\u001b[0m \u001b[32m2.8/2.8 MB\u001b[0m \u001b[31m117.2 MB/s\u001b[0m  \u001b[33m0:00:00\u001b[0m\n",
+            "\u001b[?25hDownloading sphinxcontrib_jquery-4.1-py2.py3-none-any.whl (121 kB)\n",
+            "Building wheels for collected packages: langdetect\n",
+            "  Building wheel for langdetect (pyproject.toml) ... \u001b[?25l\u001b[?25hdone\n",
+            "  Created wheel for langdetect: filename=langdetect-1.0.9-py3-none-any.whl size=993332 sha256=482e8f36cdb9b7b1d4de04f32bcba8c3ddf92eb363a39916fa7419edff4dd911\n",
+            "  Stored in directory: /root/.cache/pip/wheels/eb/87/25/2dddf1c94e1786054e25022ec5530bfed52bad86d882999c48\n",
+            "Successfully built langdetect\n",
+            "Installing collected packages: morfessor, langdetect, sacremoses, pydeck, sphinxcontrib-jquery, sphinx-argparse, sphinx-rtd-theme, indic-transliteration, streamlit, indic-nlp-library\n",
+            "\u001b[2K   \u001b[90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\u001b[0m \u001b[32m10/10\u001b[0m [indic-nlp-library]\n",
+            "\u001b[1A\u001b[2KSuccessfully installed indic-nlp-library-0.92 indic-transliteration-2.7.6 langdetect-1.0.9 morfessor-2.0.6 pydeck-0.9.4 sacremoses-0.2.0 sphinx-argparse-0.6.1 sphinx-rtd-theme-3.1.1 sphinxcontrib-jquery-4.1 streamlit-1.69.0\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import torch\n",
+        "import streamlit\n",
+        "import transformers\n",
+        "\n",
+        "print('PyTorch:', torch.__version__)\n",
+        "print('GPU available:', torch.cuda.is_available())\n",
+        "print('Streamlit:', streamlit.__version__)\n",
+        "print('Transformers:', transformers.__version__)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "pZtCHcjvkVL6",
+        "outputId": "aaafdeff-79b8-405d-f79b-45ba03419996"
+      },
+      "execution_count": 5,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "PyTorch: 2.14.1+cu130\n",
+            "GPU available: True\n",
+            "Streamlit: 1.69.0\n",
+            "Transformers: 5.24.1\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "!python scripts/build_eval_dataset.py"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "fs-sBXmpkiau",
+        "outputId": "8461a800-f3f6-4c93-fccb-be4001e34ae8"
+      },
+      "execution_count": 6,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Wrote demo CSV           : /content/Multilingual-sentiment-analysis-of-reviews.-/data/demo_data.csv (20 rows)\n",
+            "Wrote multilingual CSV   : /content/Multilingual-sentiment-analysis-of-reviews.-/data/processed/multilingual_eval_set.csv (50 rows)\n",
+            "Kannada benchmark cache  : 1154 rows from IndicSentiment\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "!python src/models/download_model.py --models distilbert-sst2\n",
+        "!ls -lh data/models/distilbert-sst2/"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "vofo47TKklzg",
+        "outputId": "eb88708a-05fe-4ef3-fec4-363a5ea6f8d8"
+      },
+      "execution_count": 7,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "============================================================\n",
+            " SENTIMENT ANALYSIS MODEL DOWNLOADER\n",
+            " Downloads pre-trained models from HuggingFace\n",
+            "============================================================\n",
+            "\n",
+            "Cache directory: /content/Multilingual-sentiment-analysis-of-reviews.-/data/models\n",
+            "\n",
+            "\n",
+            "Downloading 1 model(s)...\n",
+            "\n",
+            "[1/1] distilbert-sst2\n",
+            "--------------------------------------------------\n",
+            "2026-12-26 13:37:49,871 - INFO - Downloading distilbert-sst2 from HuggingFace...\n",
+            "2026-12-26 13:37:49,871 - INFO -   HuggingFace ID: distilbert-base-uncased-finetuned-sst-2-english\n",
+            "2026-12-26 13:37:49,871 - INFO -   Estimated size: ~250MB\n",
+            "2026-12-26 13:37:49,871 - INFO -   Destination: /content/Multilingual-sentiment-analysis-of-reviews.-/data/models/distilbert-sst2\n",
+            "2026-12-26 13:37:53,006 - INFO - Downloading tokenizer...\n",
+            "2026-12-26 13:37:53,278 - INFO - HTTP Request: GET https://huggingface.co/api/agent-harnesses \"HTTP/1.1 200 OK\"\n",
+            "2026-12-26 13:37:53,520 - INFO - HTTP Request: GET https://huggingface.co/api/models/distilbert-base-uncased-finetuned-sst-2-english \"HTTP/1.1 307 Temporary Redirect\"\n",
+            "2026-12-26 13:37:53,765 - INFO - HTTP Request: GET https://huggingface.co/api/models/distilbert/distilbert-base-uncased-finetuned-sst-2-english \"HTTP/1.1 200 OK\"\n",
+            "2026-12-26 13:37:54,000 - INFO - HTTP Request: HEAD https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve/714eb0fa89d2f80546fda750413ed43d93601a13/config.json \"HTTP/1.1 200 OK\"\n",
+            "Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n",
+            "2026-12-26 13:37:54,000 - WARNING - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n",
+            "2026-12-26 13:37:54,238 - INFO - HTTP Request: GET https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve/714eb0fa89d2f80546fda750413ed43d93601a13/config.json \"HTTP/1.1 200 OK\"\n",
+            "config.json: 100% 629/629 [00:00<00:00, 2.65MB/s]\n",
+            "2026-12-26 13:37:54,486 - INFO - HTTP Request: HEAD https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve/714eb0fa89d2f80546fda750413ed43d93601a13/tokenizer_config.json \"HTTP/1.1 200 OK\"\n",
+            "2026-12-26 13:37:54,723 - INFO - HTTP Request: GET https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve/714eb0fa89d2f80546fda750413ed43d93601a13/tokenizer_config.json \"HTTP/1.1 200 OK\"\n",
+            "tokenizer_config.json: 100% 48.0/48.0 [00:00<00:00, 182kB/s]\n",
+            "2026-12-26 13:37:54,969 - INFO - HTTP Request: GET https://huggingface.co/api/models/distilbert-base-uncased-finetuned-sst-2-english/tree/main/additional_chat_templates?recursive=false&expand=false \"HTTP/1.1 307 Temporary Redirect\"\n",
+            "2026-12-26 13:37:55,201 - INFO - HTTP Request: GET https://huggingface.co/api/models/distilbert/distilbert-base-uncased-finetuned-sst-2-english/tree/main/additional_chat_templates?recursive=false&expand=false \"HTTP/1.1 404 Not Found\"\n",
+            "2026-12-26 13:37:55,427 - INFO - HTTP Request: GET https://huggingface.co/api/models/distilbert-base-uncased-finetuned-sst-2-english/tree/main?recursive=true&expand=false \"HTTP/1.1 307 Temporary Redirect\"\n",
+            "2026-12-26 13:37:55,661 - INFO - HTTP Request: GET https://huggingface.co/api/models/distilbert/distilbert-base-uncased-finetuned-sst-2-english/tree/main?recursive=true&expand=false \"HTTP/1.1 200 OK\"\n",
+            "2026-12-26 13:37:55,907 - INFO - HTTP Request: HEAD https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve/714eb0fa89d2f80546fda750413ed43d93601a13/vocab.txt \"HTTP/1.1 200 OK\"\n",
+            "2026-12-26 13:37:56,154 - INFO - HTTP Request: GET https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve/714eb0fa89d2f80546fda750413ed43d93601a13/vocab.txt \"HTTP/1.1 200 OK\"\n",
+            "vocab.txt: 100% 232k/232k [00:00<00:00, 1.96MB/s]\n",
+            "2026-12-26 13:37:56,506 - INFO - HTTP Request: HEAD https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve/714eb0fa89d2f80546fda750413ed43d93601a13/tokenizer.json \"HTTP/1.1 404 Not Found\"\n",
+            "2026-12-26 13:37:56,747 - INFO - HTTP Request: HEAD https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve/714eb0fa89d2f80546fda750413ed43d93601a13/added_tokens.json \"HTTP/1.1 404 Not Found\"\n",
+            "2026-12-26 13:37:56,988 - INFO - HTTP Request: HEAD https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve/714eb0fa89d2f80546fda750413ed43d93601a13/special_tokens_map.json \"HTTP/1.1 404 Not Found\"\n",
+            "2026-12-26 13:37:57,219 - INFO - HTTP Request: HEAD https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve/714eb0fa89d2f80546fda750413ed43d93601a13/chat_template.jinja \"HTTP/1.1 404 Not Found\"\n",
+            "2026-12-26 13:37:57,250 - INFO - Tokenizer saved.\n",
+            "2026-12-26 13:37:57,250 - INFO - Downloading model...\n",
+            "2026-12-26 13:37:57,478 - INFO - HTTP Request: GET https://huggingface.co/api/models/distilbert-base-uncased-finetuned-sst-2-english \"HTTP/1.1 307 Temporary Redirect\"\n",
+            "2026-12-26 13:37:57,717 - INFO - HTTP Request: GET https://huggingface.co/api/models/distilbert/distilbert-base-uncased-finetuned-sst-2-english \"HTTP/1.1 200 OK\"\n",
+            "2026-12-26 13:37:57,949 - INFO - HTTP Request: HEAD https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve/714eb0fa89d2f80546fda750413ed43d93601a13/adapter_config.json \"HTTP/1.1 404 Not Found\"\n",
+            "2026-12-26 13:38:07,451 - INFO - HTTP Request: HEAD https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve/714eb0fa89d2f80546fda750413ed43d93601a13/adapter_config.json \"HTTP/1.1 404 Not Found\"\n",
+            "2026-12-26 13:38:07,701 - INFO - HTTP Request: HEAD https://huggingface.co/distilbert-base-uncased-finetuned-sst-2-english/resolve/714eb0fa89d2f80546fda750413ed43d93601a13/model.safetensors \"HTTP/1.1 302 Found\"\n",
+            "2026-12-26 13:38:07,979 - INFO - HTTP Request: GET https://huggingface.co/api/models/distilbert/distilbert-base-uncased-finetuned-sst-2-english/xet-read-token/714eb0fa89d2f80546fda750413ed43d93601a13 \"HTTP/1.1 200 OK\"\n",
+            "\n",
+            "model.safetensors: downloading bytes:  79% 212M/268M [00:01<00:00, 256MB/s, 15.8MB/s  ]\n",
+            "model.safetensors: downloading bytes: 100% 250M/250M [00:02<00:00, 111MB/s, 23.1MB/s  ]\n",
+            "model.safetensors: reconstructing file: 100% 268M/268M [00:02<00:00, 119MB/s, 25.4MB/s  ]\n",
+            "Loading weights: 100% 104/104 [00:00<00:00, 6959.06it/s]\n",
+            "Writing model shards: 100% 1/1 [00:00<00:00,  3.50it/s]\n",
+            "2026-12-26 13:38:11,582 - INFO - Model saved.\n",
+            "✓ Successfully downloaded 'distilbert-sst2' to /content/Multilingual-sentiment-analysis-of-reviews.-/data/models/distilbert-sst2\n",
+            "\n",
+            "\n",
+            "============================================================\n",
+            " DOWNLOAD SUMMARY\n",
+            "============================================================\n",
+            "\n",
+            "  Total: 1\n",
+            "  Successful: 1\n",
+            "  Failed: 0\n",
+            "\n",
+            "============================================================\n",
+            "\n",
+            "Downloaded models: distilbert-sst2\n",
+            "Location: /content/Multilingual-sentiment-analysis-of-reviews.-/data/models\n",
+            "total 257M\n",
+            "-rw-r--r-- 1 root root  766 Dec 26 13:38 config.json\n",
+            "-rw-r--r-- 1 root root  200 Dec 26 13:38 model_info.txt\n",
+            "-rw------- 1 root root 256M Dec 26 13:38 model.safetensors\n",
+            "-rw-r--r-- 1 root root  351 Dec 26 13:37 tokenizer_config.json\n",
+            "-rw-r--r-- 1 root root 695K Dec 26 13:37 tokenizer.json\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "%cd /content/Multilingual-sentiment-analysis-of-reviews.-\n",
+        "!streamlit run app/streamlit_app.py --server.port 8502 --server.address 0.0.0.0 --server.enableCORS false --server.enableXsrfProtection false > /tmp/streamlit8502.log 2>&1 &"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "wMIDwza6k2OC",
+        "outputId": "a9678198-57d7-4b15-d6a5-ca66ea31ad74"
+      },
+      "execution_count": 9,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "/content/Multilingual-sentiment-analysis-of-reviews.-\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import time\n",
+        "time.sleep(10)\n",
+        "!cat /tmp/streamlit8502.log\n",
+        "!curl -I http://127.0.0.1:8502"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "upwXueqGlAz0",
+        "outputId": "6730e42e-21cb-42e9-c677-58f740815baa"
+      },
+      "execution_count": 10,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "2026-12-26 13:39:12.545 Port 8502 is not available\n",
+            "HTTP/1.1 200 OK\n",
+            "\u001b[1mdate\u001b[0m: Sat, 26 Dec 2026 13:39:50 GMT\n",
+            "\u001b[1mserver\u001b[0m: uvicorn\n",
+            "\u001b[1mcontent-type\u001b[0m: text/html; charset=utf-8\n",
+            "\u001b[1maccept-ranges\u001b[0m: bytes\n",
+            "\u001b[1mcontent-length\u001b[0m: 2943\n",
+            "\u001b[1mlast-modified\u001b[0m: Sat, 26 Dec 2026 13:36:02 GMT\n",
+            "\u001b[1metag\u001b[0m: \"d31deb58a93622159dd27ceaf13a944a\"\n",
+            "\u001b[1mcache-control\u001b[0m: no-cache\n",
+            "\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from google.colab import output\n",
+        "output.serve_kernel_port_as_iframe(8502, height=900)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 921
+        },
+        "id": "4F3XCNonlKIC",
+        "outputId": "b361242c-fcdf-44c5-e49a-ecd84924f253"
+      },
+      "execution_count": 11,
+      "outputs": [
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<IPython.core.display.Javascript object>"
+            ],
+            "application/javascript": [
+              "(async (port, path, width, height, cache, element) => {\n",
+              "    if (!google.colab.kernel.accessAllowed && !cache) {\n",
+              "      return;\n",
+              "    }\n",
+              "    element.appendChild(document.createTextNode(''));\n",
+              "    const url = await google.colab.kernel.proxyPort(port, {cache});\n",
+              "    const iframe = document.createElement('iframe');\n",
+              "    iframe.src = new URL(path, url).toString();\n",
+              "    iframe.height = height;\n",
+              "    iframe.width = width;\n",
+              "    iframe.style.border = 0;\n",
+              "    iframe.allow = [\n",
+              "        'accelerometer',\n",
+              "        'autoplay',\n",
+              "        'camera',\n",
+              "        'clipboard-read',\n",
+              "        'clipboard-write',\n",
+              "        'gyroscope',\n",
+              "        'magnetometer',\n",
+              "        'microphone',\n",
+              "        'serial',\n",
+              "        'usb',\n",
+              "        'xr-spatial-tracking',\n",
+              "    ].join('; ');\n",
+              "    element.appendChild(iframe);\n",
+              "  })(8502, \"/\", \"100%\", 900, false, window.element)"
+            ]
+          },
+          "metadata": {}
+        }
+      ]
+    }
+  ]
+}
